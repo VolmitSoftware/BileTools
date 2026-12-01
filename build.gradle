@@ -428,7 +428,6 @@ pluginPackaging {
             policyName = 'BileTools'
             taskName = 'universalJar'
             packed = true
-            packedCompactPayload = true
             packedMaximumBootstrapClasses = 86
             packedJarAccessors = ['com/volmit/bile/BileTools#runtimeArchive']
             shrinkRules = [file('packaging/shrink.pro')]
@@ -495,7 +494,6 @@ tasks.register('packedBukkitJar', PackedJar) {
     outputJar.set(layout.buildDirectory.file("platform/BileTools-${project.version}-bukkit-packed.jar"))
     maximumBytes.set(pluginPackaging.artifacts.getByName('bukkit').effectiveMaximumBytes)
     jarAccessors.set(['com/volmit/bile/BileTools#runtimeArchive'])
-    compactPayload.set(true)
     maximumBootstrapClasses.set(83)
 }
 
