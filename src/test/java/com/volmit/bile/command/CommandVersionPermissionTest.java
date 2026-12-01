@@ -6,7 +6,7 @@ import art.arcane.volmlib.util.director.context.DirectorContextRegistry;
 import art.arcane.volmlib.util.director.runtime.DirectorInvocation;
 import art.arcane.volmlib.util.director.runtime.DirectorRuntimeEngine;
 import art.arcane.volmlib.util.director.runtime.DirectorSender;
-import com.volmit.bile.BileTools;
+import com.volmit.bile.BileToolsLifecycle;
 import com.volmit.bile.localization.BileLocalization;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -35,7 +35,7 @@ public class CommandVersionPermissionTest {
     public void versionRequiresRootPermissionForCanonicalAndAbbreviatedCommands() throws Exception {
         try (BileLocalization localization = new BileLocalization(
                 temporaryFolder.newFolder(), Logger.getAnonymousLogger(), "en_US")) {
-            BileTools plugin = plugin(localization);
+            BileToolsLifecycle plugin = plugin(localization);
             for (Set<String> permissions : List.of(Set.<String>of(), Set.of("biletools.debug"))) {
                 List<String> messages = new ArrayList<>();
                 CommandSender sender = sender(messages, permissions);
@@ -55,12 +55,12 @@ public class CommandVersionPermissionTest {
         }
     }
 
-    private static BileTools plugin(BileLocalization localization) throws ReflectiveOperationException {
+    private static BileToolsLifecycle plugin(BileLocalization localization) throws ReflectiveOperationException {
         Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
         Unsafe unsafe = (Unsafe) unsafeField.get(null);
-        BileTools plugin = (BileTools) unsafe.allocateInstance(BileTools.class);
-        Field localizationField = BileTools.class.getDeclaredField("localization");
+        BileToolsLifecycle plugin = (BileToolsLifecycle) unsafe.allocateInstance(BileToolsLifecycle.class);
+        Field localizationField = BileToolsLifecycle.class.getDeclaredField("localization");
         localizationField.setAccessible(true);
         localizationField.set(plugin, localization);
         return plugin;

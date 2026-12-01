@@ -39,7 +39,7 @@ public class BileToolsReloadTest {
         assertFalse(first.isDone());
         assertFalse(second.isDone());
         assertFalse(unloaded.get());
-        assertSame(fixture.switcher, fixture.plugin.languageSwitcher());
+        assertSame(fixture.switcher, fixture.plugin.lifecycle().languageSwitcher());
 
         fixture.cleanup.complete(null);
 
@@ -61,7 +61,7 @@ public class BileToolsReloadTest {
 
         assertSame(failure, assertThrows(CompletionException.class, completion::join).getCause());
         assertFalse(unloaded.get());
-        assertSame(fixture.switcher, fixture.plugin.languageSwitcher());
+        assertSame(fixture.switcher, fixture.plugin.lifecycle().languageSwitcher());
     }
 
     @Test
@@ -82,23 +82,26 @@ public class BileToolsReloadTest {
         set(editorType, editor, "shutdownCompletion", cleanup);
         set(BukkitLanguageSwitcher.class, switcher, "editor", editor);
         set(BukkitLanguageSwitcher.class, switcher, "closed", true);
-        set(BileTools.class, plugin, "languageSwitcher", switcher);
+        set(BileToolsLifecycle.class, plugin.lifecycle(), "languageSwitcher", switcher);
         return new Fixture(plugin, switcher, cleanup);
     }
 
     private static BileTools plugin() throws Exception {
         BileTools plugin = (BileTools) unsafe().allocateInstance(TestPlugin.class);
-        for (Field field : BileTools.class.getDeclaredFields()) {
+        BileToolsLifecycle lifecycle = (BileToolsLifecycle) unsafe().allocateInstance(BileToolsLifecycle.class);
+        for (Field field : BileToolsLifecycle.class.getDeclaredFields()) {
             if (field.getType() == Map.class) {
-                set(BileTools.class, plugin, field.getName(), new HashMap<>());
+                set(BileToolsLifecycle.class, lifecycle, field.getName(), new HashMap<>());
             } else if (field.getType() == Set.class) {
-                set(BileTools.class, plugin, field.getName(), new HashSet<>());
+                set(BileToolsLifecycle.class, lifecycle, field.getName(), new HashSet<>());
             } else if (field.getType() == ConcurrentLinkedQueue.class) {
-                set(BileTools.class, plugin, field.getName(), new ConcurrentLinkedQueue<>());
+                set(BileToolsLifecycle.class, lifecycle, field.getName(), new ConcurrentLinkedQueue<>());
             }
         }
-        set(BileTools.class, plugin, "deletionTombstones", new DeletionGraceQueue(1L));
-        set(BileTools.class, plugin, "automaticReloadQueue", new AutomaticReloadQueue(1L));
+        set(BileToolsLifecycle.class, lifecycle, "deletionTombstones", new DeletionGraceQueue(1L));
+        set(BileToolsLifecycle.class, lifecycle, "automaticReloadQueue", new AutomaticReloadQueue(1L));
+        set(BileToolsLifecycle.class, lifecycle, "owner", plugin);
+        set(BileTools.class, plugin, "lifecycle", lifecycle);
         return plugin;
     }
 

@@ -6,6 +6,7 @@ import art.arcane.volmlib.util.localization.TextKey;
 import art.arcane.volmlib.util.plugin.ComponentMessenger;
 import art.arcane.volmlib.util.scheduling.FoliaScheduler;
 import com.volmit.bile.BileTools;
+import com.volmit.bile.BileToolsLifecycle;
 import com.volmit.bile.PlatformTasks;
 import com.volmit.bile.localization.BileMessages;
 import org.bukkit.Bukkit;
@@ -45,12 +46,12 @@ public final class BileConfigEditor implements Listener {
     private static final long PROMPT_TICKS = 20L * 60L;
     private static final int MAXIMUM_INPUT_LENGTH = 512;
 
-    private final BileTools plugin;
+    private final BileToolsLifecycle plugin;
     private final List<Setting> settings;
     private final Map<UUID, PromptSession> prompts = new ConcurrentHashMap<>();
     private final ExecutorService writer;
 
-    public BileConfigEditor(BileTools plugin) {
+    public BileConfigEditor(BileToolsLifecycle plugin) {
         this.plugin = plugin;
         settings = createSettings();
         writer = Executors.newSingleThreadExecutor(runnable -> {
@@ -61,7 +62,7 @@ public final class BileConfigEditor implements Listener {
     }
 
     public void open(Player player) {
-        PlatformTasks.runForPlayer(plugin, player, () -> openRootOwned(player));
+        PlatformTasks.runForPlayer(plugin.plugin(), player, () -> openRootOwned(player));
     }
 
     public void shutdown() {
@@ -102,7 +103,7 @@ public final class BileConfigEditor implements Listener {
             return;
         }
         event.setCancelled(true);
-        FoliaScheduler.runEntity(plugin, player, () -> processPrompt(player, prompt, event.getMessage()), 0L,
+        FoliaScheduler.runEntity(plugin.plugin(), player, () -> processPrompt(player, prompt, event.getMessage()), 0L,
                 () -> prompts.remove(player.getUniqueId(), prompt));
     }
 
@@ -163,7 +164,7 @@ public final class BileConfigEditor implements Listener {
                 legacy(player, BileMessages.GUI_CATEGORY_TITLE, arguments));
         holder.inventory = inventory;
         fill(inventory);
-        BileConfig config = BileTools.cfg;
+        BileConfig config = BileToolsLifecycle.cfg;
         List<Setting> entries = settings(category);
         List<Integer> slots = settingSlots(entries.size());
         for (int index = 0; index < entries.size(); index++) {
@@ -181,13 +182,13 @@ public final class BileConfigEditor implements Listener {
         }
         if (setting.kind == SettingKind.BOOLEAN) {
             saveMutation(player, category, setting, builder ->
-                    setting.writer.write(builder, Boolean.toString(!Boolean.parseBoolean(setting.reader.apply(BileTools.cfg)))));
+                    setting.writer.write(builder, Boolean.toString(!Boolean.parseBoolean(setting.reader.apply(BileToolsLifecycle.cfg)))));
             return;
         }
         if (setting.kind.numeric() && !isPromptClick(event.getClick())) {
             double direction = event.isRightClick() ? -1D : 1D;
             double multiplier = event.isShiftClick() ? 10D : 1D;
-            String adjusted = adjust(setting, setting.reader.apply(BileTools.cfg), direction * multiplier);
+            String adjusted = adjust(setting, setting.reader.apply(BileToolsLifecycle.cfg), direction * multiplier);
             saveMutation(player, category, setting, builder -> setting.writer.write(builder, adjusted));
             return;
         }
@@ -204,7 +205,7 @@ public final class BileConfigEditor implements Listener {
             send(player, BileMessages.GUI_PROMPT_LIST, MessageArgs.empty());
         }
         send(player, BileMessages.GUI_PROMPT_CANCEL, MessageArgs.empty());
-        boolean scheduled = FoliaScheduler.runEntity(plugin, player,
+        boolean scheduled = FoliaScheduler.runEntity(plugin.plugin(), player,
                 () -> expirePrompt(player, prompt), PROMPT_TICKS,
                 () -> prompts.remove(player.getUniqueId(), prompt));
         if (!scheduled) {
@@ -245,7 +246,7 @@ public final class BileConfigEditor implements Listener {
 
     private void saveOffThread(Player player, Category category, Setting setting, Consumer<BileConfig.Builder> mutation) {
         try {
-            BileConfig current = BileTools.cfg;
+            BileConfig current = BileToolsLifecycle.cfg;
             String before = display(setting.reader.apply(current));
             BileConfig.Builder builder = current.toBuilder();
             mutation.accept(builder);
@@ -277,7 +278,7 @@ public final class BileConfigEditor implements Listener {
     }
 
     private void schedule(Player player, Runnable result) {
-        PlatformTasks.runForPlayer(plugin, player, result);
+        PlatformTasks.runForPlayer(plugin.plugin(), player, result);
     }
 
     private ItemStack settingItem(Player player, Setting setting, BileConfig config) {

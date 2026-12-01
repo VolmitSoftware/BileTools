@@ -204,7 +204,7 @@ public final class BukkitLifecycle {
                         plan.recovery().accept(cause);
                     } catch (Throwable recoveryFailure) {
                         cause.addSuppressed(recoveryFailure);
-                        BileTools.severe("Plugin lifecycle recovery failed; restart is required", recoveryFailure);
+                        BileToolsLifecycle.severe("Plugin lifecycle recovery failed; restart is required", recoveryFailure);
                     }
                     finish(null, cause);
                 });
@@ -225,13 +225,13 @@ public final class BukkitLifecycle {
                     cancellation.whenComplete((ignored, cancellationFailure) -> {
                         if (cancellationFailure != null) {
                             failure.addSuppressed(unwrap(cancellationFailure));
-                            BileTools.warn("Could not resume a plugin after reload preparation was cancelled", cancellationFailure);
+                            BileToolsLifecycle.warn("Could not resume a plugin after reload preparation was cancelled", cancellationFailure);
                         }
                         cancel(index - 1, failure);
                     });
                 } catch (Throwable cancellationFailure) {
                     failure.addSuppressed(cancellationFailure);
-                    BileTools.warn("Could not resume a plugin after reload preparation was cancelled", cancellationFailure);
+                    BileToolsLifecycle.warn("Could not resume a plugin after reload preparation was cancelled", cancellationFailure);
                     cancel(index - 1, failure);
                 }
             });
@@ -244,7 +244,7 @@ public final class BukkitLifecycle {
                     plan.close().run();
                 }
             } catch (Throwable closeFailure) {
-                BileTools.warn("Could not release plugin lifecycle recovery resources", closeFailure);
+                BileToolsLifecycle.warn("Could not release plugin lifecycle recovery resources", closeFailure);
                 if (failure == null) {
                     failure = closeFailure;
                 } else {
@@ -268,7 +268,7 @@ public final class BukkitLifecycle {
                 throw new IllegalStateException("The server refused a plugin lifecycle continuation; restart is required");
             } catch (Throwable failure) {
                 deadline.complete(null);
-                BileTools.severe("Could not schedule plugin lifecycle cleanup; restart may be required", failure);
+                BileToolsLifecycle.severe("Could not schedule plugin lifecycle cleanup; restart may be required", failure);
                 result.completeExceptionally(failure);
                 if (plan == null) {
                     active.set(false);

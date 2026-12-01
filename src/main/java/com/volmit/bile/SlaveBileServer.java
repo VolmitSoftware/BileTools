@@ -134,7 +134,7 @@ public class SlaveBileServer extends Thread {
                         continue;
                     }
                     PlatformTasks.runForPlayer(BileTools.bile, player, () ->
-                            ComponentMessenger.send(player, BileTools.bile.getLocalization().text(
+                            ComponentMessenger.send(player, BileTools.bile.lifecycle().getLocalization().text(
                                     BileMessages.REMOTE_RECEIVING,
                                     MessageArgs.builder()
                                             .untrusted("file", received.getName())

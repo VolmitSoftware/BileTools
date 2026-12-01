@@ -159,9 +159,9 @@ public class BileUtilsTest {
                 main: example.Plugin
                 """));
 
-        assertTrue(BileTools.archiveSourceMatches(loaded, same));
-        assertFalse(BileTools.archiveSourceMatches(loaded, newer));
-        assertFalse(BileTools.archiveSourceMatches(loaded, renamed));
+        assertTrue(BileToolsLifecycle.archiveSourceMatches(loaded, same));
+        assertFalse(BileToolsLifecycle.archiveSourceMatches(loaded, newer));
+        assertFalse(BileToolsLifecycle.archiveSourceMatches(loaded, renamed));
     }
 
     @Test
@@ -172,8 +172,8 @@ public class BileUtilsTest {
                 newTarget, Map.of("OldProvider", oldSource));
 
         assertEquals(List.of(newTarget),
-                BileTools.replacementTargetsForSource(replacements, oldSource));
-        assertTrue(BileTools.replacementTargetsForSource(replacements, newTarget).isEmpty());
+                BileToolsLifecycle.replacementTargetsForSource(replacements, oldSource));
+        assertTrue(BileToolsLifecycle.replacementTargetsForSource(replacements, newTarget).isEmpty());
     }
 
     @Test
@@ -181,7 +181,7 @@ public class BileUtilsTest {
         Path oldSource = Path.of("OldProvider.jar").toAbsolutePath();
         Map<String, Path> retained = Map.of("OldProvider", oldSource);
 
-        Map<String, Path> effective = BileTools.effectiveTrackedIdentities(
+        Map<String, Path> effective = BileToolsLifecycle.effectiveTrackedIdentities(
                 retained, "IntermediateProvider", oldSource);
 
         assertEquals(retained, effective);

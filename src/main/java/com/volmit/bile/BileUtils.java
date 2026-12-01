@@ -139,7 +139,7 @@ public class BileUtils {
             recoveryStore.remember(plugin.getName(), loadedFile.toPath());
             RECOVERY_CAPTURED_INSTANCES.put(pluginKey, new WeakReference<>(plugin));
         } catch (IOException | InvalidDescriptionException exception) {
-            BileTools.warn("Could not retain the running version of " + plugin.getName(), exception);
+            BileToolsLifecycle.warn("Could not retain the running version of " + plugin.getName(), exception);
         }
     }
 
@@ -163,7 +163,7 @@ public class BileUtils {
                 return file;
             }
         } catch (ReflectiveOperationException exception) {
-            BileTools.warn("Could not inspect the loaded jar of " + plugin.getName(), exception);
+            BileToolsLifecycle.warn("Could not inspect the loaded jar of " + plugin.getName(), exception);
         }
         return getPluginFile(plugin);
     }
@@ -343,7 +343,7 @@ public class BileUtils {
                                     unload(replacement, ReloadAware.PreUnloadReason.HOT_RELOAD);
                                 } catch (Throwable cleanupFailure) {
                                     failure.addSuppressed(cleanupFailure);
-                                    BileTools.warn("Could not remove failed replacement " + replacementName, cleanupFailure);
+                                    BileToolsLifecycle.warn("Could not remove failed replacement " + replacementName, cleanupFailure);
                                 }
                             }
                         }
@@ -495,7 +495,7 @@ public class BileUtils {
                     recoveryStore.remember(entry.name(), entry.snapshot().staged());
                 } catch (IOException restoreFailure) {
                     failure.addSuppressed(restoreFailure);
-                    BileTools.warn("Could not preserve the recovery copy of " + entry.name(), restoreFailure);
+                    BileToolsLifecycle.warn("Could not preserve the recovery copy of " + entry.name(), restoreFailure);
                 }
             }
             RECOVERY_SOURCES.set(sources);
@@ -507,7 +507,7 @@ public class BileUtils {
                             unload(current, ReloadAware.PreUnloadReason.HOT_RELOAD);
                         } catch (Throwable cleanupFailure) {
                             failure.addSuppressed(cleanupFailure);
-                            BileTools.warn("Recovery teardown failed for " + entry.name(), cleanupFailure);
+                            BileToolsLifecycle.warn("Recovery teardown failed for " + entry.name(), cleanupFailure);
                         }
                     }
                 }
@@ -521,10 +521,10 @@ public class BileUtils {
                         RuntimeLoadArtifact artifact = prepareSnapshotRuntimeLoadArtifact(snapshot, entry.source(), true);
                         artifact.metadata = entry.metadata();
                         load(snapshot, true, artifact, Map.of(), entry.source());
-                        BileTools.info("Restored running version of " + entry.name() + " after failed replacement.");
+                        BileToolsLifecycle.info("Restored running version of " + entry.name() + " after failed replacement.");
                     } catch (Throwable restoreFailure) {
                         failure.addSuppressed(restoreFailure);
-                        BileTools.severe("Could not restore " + entry.name() + "; a server restart is required.", restoreFailure);
+                        BileToolsLifecycle.severe("Could not restore " + entry.name() + "; a server restart is required.", restoreFailure);
                     }
                 }
             } finally {
@@ -751,14 +751,14 @@ public class BileUtils {
 
         if (!activeRuntimeFiles.isEmpty() || removed > 0) {
             int removedCount = removed;
-            BileTools.debug(() -> "Runtime plugin files: active=" + activeRuntimeFiles.size()
+            BileToolsLifecycle.debug(() -> "Runtime plugin files: active=" + activeRuntimeFiles.size()
                     + ", staleRemoved=" + removedCount + ".");
         }
     }
 
     private static void delete(Plugin p) throws IOException {
         File f = getPluginFile(p);
-        if (BileTools.cfg == null || BileTools.cfg.isArchivePlugins()) {
+        if (BileToolsLifecycle.cfg == null || BileToolsLifecycle.cfg.isArchivePlugins()) {
             backup(p);
         }
         unload(p);
@@ -771,7 +771,7 @@ public class BileUtils {
             return;
         }
 
-        if (BileTools.cfg == null || BileTools.cfg.isArchivePlugins()) {
+        if (BileToolsLifecycle.cfg == null || BileToolsLifecycle.cfg.isArchivePlugins()) {
             PluginDescriptionFile fx = getPluginDescription(f);
             copy(f, new File(getBackupLocation(fx.getName()), fx.getVersion() + ".jar"));
         }
@@ -806,7 +806,7 @@ public class BileUtils {
         try {
             RuntimeLoadArtifact runtimeArtifact = runtimeArtifacts.get(cacheKey(loadSource));
 
-            if (BileTools.cfg == null || BileTools.cfg.isArchivePlugins()) {
+            if (BileToolsLifecycle.cfg == null || BileToolsLifecycle.cfg.isArchivePlugins()) {
                 if (snapshotFile == null) {
                     backup(p);
                 } else {
@@ -914,7 +914,7 @@ public class BileUtils {
 
     public static HealthCheckResult verifyPluginHealth(Plugin plugin, File sourceFile) {
         List<String> failures = new ArrayList<>();
-        if (BileTools.cfg != null && !BileTools.cfg.isHealthCheck()) {
+        if (BileToolsLifecycle.cfg != null && !BileToolsLifecycle.cfg.isHealthCheck()) {
             return new HealthCheckResult(true, failures);
         }
 
@@ -954,10 +954,10 @@ public class BileUtils {
                 for (String commandName : declaredCommands.keySet()) {
                     PluginCommand command = Bukkit.getPluginCommand(commandName);
                     if (command == null) {
-                        BileTools.warn("Health advisory for " + plugin.getName()
+                        BileToolsLifecycle.warn("Health advisory for " + plugin.getName()
                                 + ": declared command not yet in map: /" + commandName);
                     } else if (command.getPlugin() != plugin) {
-                        BileTools.warn("Health advisory for " + plugin.getName() + ": /" + commandName
+                        BileToolsLifecycle.warn("Health advisory for " + plugin.getName() + ": /" + commandName
                                 + " owned by " + command.getPlugin().getName());
                     }
                 }
@@ -973,7 +973,7 @@ public class BileUtils {
     }
 
     public static void logTiming(String operation, long totalMs, String... parts) {
-        if (BileTools.cfg != null && !BileTools.cfg.isLogTimings()) {
+        if (BileToolsLifecycle.cfg != null && !BileToolsLifecycle.cfg.isLogTimings()) {
             return;
         }
 
@@ -986,7 +986,7 @@ public class BileUtils {
                 }
             }
         }
-        BileTools.info(message.toString());
+        BileToolsLifecycle.info(message.toString());
     }
 
     private static long nanosToMillis(long nanos) {
@@ -1020,7 +1020,7 @@ public class BileUtils {
                              File retainedSourceFile) throws UnknownDependencyException, InvalidPluginException, InvalidDescriptionException, IOException, InvalidConfigurationException {
         File file = preparedArtifact == null ? sourceFile : preparedArtifact.runtimeFile();
         if (getPlugin(file) != null) {
-            BileTools.debug(() -> "Skipping " + file.getName() + " because it is already loaded.");
+            BileToolsLifecycle.debug(() -> "Skipping " + file.getName() + " because it is already loaded.");
             if (preparedArtifact != null) {
                 preparedArtifact.discard();
             }
@@ -1034,7 +1034,7 @@ public class BileUtils {
         String cycleKey = key(f.getName());
         Set<String> visiting = LOAD_VISITING.get();
         if (!visiting.add(cycleKey)) {
-            BileTools.debug(() -> "Skipping cyclic load for " + f.getName() + ".");
+            BileToolsLifecycle.debug(() -> "Skipping cyclic load for " + f.getName() + ".");
             return;
         }
 
@@ -1044,12 +1044,12 @@ public class BileUtils {
         try {
             invalidateJarMeta(file);
             File displayFile = retainedSourceFile == null ? sourceFile : retainedSourceFile;
-            BileTools.info("Loading " + f.getName() + " " + f.getVersion() + " from " + displayFile.getName() + ".");
+            BileToolsLifecycle.info("Loading " + f.getName() + " " + f.getVersion() + " from " + displayFile.getName() + ".");
 
             String baseName = displayFile.getName().toLowerCase(Locale.ROOT).replace(".jar", "");
             String declaredName = f.getName() == null ? "" : f.getName().toLowerCase(Locale.ROOT);
             if (!declaredName.isEmpty() && !baseName.contains(declaredName)) {
-                BileTools.warn(displayFile.getName() + " declares plugin name " + f.getName()
+                BileToolsLifecycle.warn(displayFile.getName() + " declares plugin name " + f.getName()
                         + "; its filename does not match the plugin id.");
             }
 
@@ -1069,7 +1069,7 @@ public class BileUtils {
 
             for (String i : metadata.requiredDependencies()) {
                 if (Bukkit.getPluginManager().getPlugin(i) == null) {
-                    BileTools.debug(() -> f.getName() + " requires unloaded dependency " + i + ".");
+                    BileToolsLifecycle.debug(() -> f.getName() + " requires unloaded dependency " + i + ".");
                     Map<String, RecoveryEntry> recoverySources = RECOVERY_SOURCES.get();
                     RecoveryEntry recovery = recoverySources == null ? null : recoverySources.get(key(i));
                     if (recovery != null) {
@@ -1092,12 +1092,12 @@ public class BileUtils {
             File runtimeFile = runtimeArtifact.runtimeFile();
             boolean nativePaper = ServerPlatform.isPaperRuntime() && NativePaperSupport.isRequested(runtimeFile);
             if (runtimeArtifact.temporary() && !nativePaper && hasPaperDescriptor(file)) {
-                BileTools.info("Paper startup entrypoints are not rerun; reloading " + file.getName()
+                BileToolsLifecycle.info("Paper startup entrypoints are not rerun; reloading " + file.getName()
                         + " through its authored plugin.yml.");
-                BileTools.debug(() -> "Calling loadPlugin for " + file.getName()
+                BileToolsLifecycle.debug(() -> "Calling loadPlugin for " + file.getName()
                         + " through its runtime plugin.yml view.");
             } else {
-                BileTools.debug(() -> "Calling loadPlugin for " + file.getName() + ".");
+                BileToolsLifecycle.debug(() -> "Calling loadPlugin for " + file.getName() + ".");
             }
 
             try {
@@ -1123,7 +1123,7 @@ public class BileUtils {
             }
 
             if (target == null) {
-                BileTools.warn("The server returned no plugin instance for " + file.getName() + ".");
+                BileToolsLifecycle.warn("The server returned no plugin instance for " + file.getName() + ".");
                 throw new InvalidPluginException("Unable to load plugin providers for " + file.getName());
             }
 
@@ -1133,16 +1133,16 @@ public class BileUtils {
 
             if (explicitOnLoad) {
                 Plugin loadedTarget = target;
-                BileTools.debug(() -> "Calling onLoad for " + loadedTarget.getName() + ".");
+                BileToolsLifecycle.debug(() -> "Calling onLoad for " + loadedTarget.getName() + ".");
                 target.onLoad();
             } else {
                 Plugin loadedTarget = target;
-                BileTools.debug(() -> "Skipping explicit onLoad for " + loadedTarget.getName()
+                BileToolsLifecycle.debug(() -> "Skipping explicit onLoad for " + loadedTarget.getName()
                         + " because the server plugin loader already handled it.");
             }
 
             Plugin loadedTarget = target;
-            BileTools.debug(() -> "Enabling " + loadedTarget.getName() + ".");
+            BileToolsLifecycle.debug(() -> "Enabling " + loadedTarget.getName() + ".");
             try (LifecycleFailureMonitor monitor = LifecycleFailureMonitor.observe(new LifecycleFailureMonitor.Options(
                     target.getDescription().getFullName(), LifecycleFailureMonitor.Phase.ENABLE,
                     List.of(Bukkit.getLogger(), target.getLogger())))) {
@@ -1162,7 +1162,7 @@ public class BileUtils {
             ensurePluginRegistered(target);
 
             invalidateJarMeta(file);
-            BileTools.info("Enabled " + target.getName() + " successfully.");
+            BileToolsLifecycle.info("Enabled " + target.getName() + " successfully.");
 
             HealthCheckResult health = verifyPluginHealth(target, runtimeFile);
             if (!health.ok()) {
@@ -1194,7 +1194,7 @@ public class BileUtils {
         try {
             unload(plugin, ReloadAware.PreUnloadReason.HOT_UNLOAD);
         } catch (Throwable e) {
-            BileTools.severe("Could not clean up failed plugin load for " + plugin.getName() + ".", e);
+            BileToolsLifecycle.severe("Could not clean up failed plugin load for " + plugin.getName() + ".", e);
         } finally {
             clearLoadedFileOverride(plugin.getName());
             releaseRuntimePluginFile(plugin.getName());
@@ -2091,7 +2091,7 @@ public class BileUtils {
         String cycleKey = key(plugin.getName());
         Set<String> visiting = UNLOAD_VISITING.get();
         if (!visiting.add(cycleKey)) {
-            BileTools.debug(() -> "Skipping cyclic unload for " + plugin.getName() + ".");
+            BileToolsLifecycle.debug(() -> "Skipping cyclic unload for " + plugin.getName() + ".");
             return deps;
         }
 
@@ -2100,10 +2100,10 @@ public class BileUtils {
             File file = getPluginFile(plugin);
             File runtimeFile = RUNTIME_PLUGIN_FILES.get(key(plugin.getName()));
             List<Throwable> teardownFailures = new ArrayList<>();
-            BileTools.info("Unloading " + plugin.getName() + ".");
+            BileToolsLifecycle.info("Unloading " + plugin.getName() + ".");
 
             if (file == null) {
-                BileTools.warn("Could not resolve the source jar for " + plugin.getName()
+                BileToolsLifecycle.warn("Could not resolve the source jar for " + plugin.getName()
                         + "; skipping its file reset.");
             }
 
@@ -2118,7 +2118,7 @@ public class BileUtils {
                 } catch (IOException | InvalidDescriptionException e) {
                     String message = "Could not inspect dependencies for " + candidate.getName()
                             + " while unloading " + plugin.getName();
-                    BileTools.warn(message, e);
+                    BileToolsLifecycle.warn(message, e);
                     throw new IllegalStateException(message, e);
                 }
                 if (!dependent) {
@@ -2129,10 +2129,10 @@ public class BileUtils {
                 if (dependentFile == null) {
                     String message = "Could not resolve source jar for dependent plugin " + candidate.getName()
                             + " while unloading " + plugin.getName();
-                    BileTools.warn(message);
+                    BileToolsLifecycle.warn(message);
                     throw new IllegalStateException(message);
                 }
-                BileTools.debug(() -> candidate.getName() + " depends on " + plugin.getName()
+                BileToolsLifecycle.debug(() -> candidate.getName() + " depends on " + plugin.getName()
                         + "; unloading it first.");
                 deps.add(dependentFile);
             }
@@ -2161,7 +2161,7 @@ public class BileUtils {
                         List.of(Bukkit.getLogger(), plugin.getLogger())))) {
                     monitor.run(() -> pluginManager.disablePlugin(plugin));
                 } catch (Throwable t) {
-                    BileTools.warn("disablePlugin failed for " + name
+                    BileToolsLifecycle.warn("disablePlugin failed for " + name
                             + "; continuing teardown so it is still fully unregistered.", t);
                     teardownFailures.add(t);
                 }
@@ -2195,7 +2195,7 @@ public class BileUtils {
                         }
                     }
                 } catch (Throwable e) {
-                    BileTools.severe("Could not inspect server plugin registries while unloading " + name + ".", e);
+                    BileToolsLifecycle.severe("Could not inspect server plugin registries while unloading " + name + ".", e);
                     throw new IllegalStateException("Could not inspect registries for " + name, e);
                 }
             }
@@ -2209,7 +2209,7 @@ public class BileUtils {
                 PluginHelpCleanup.remove(Bukkit.getHelpMap().getHelpTopics(), plugin);
             } catch (ReflectiveOperationException | RuntimeException exception) {
                 teardownFailures.add(exception);
-                BileTools.warn("Help topic cleanup failed for " + name, exception);
+                BileToolsLifecycle.warn("Help topic cleanup failed for " + name, exception);
             }
             if (!ServerPlatform.isRegionizedThreading() && BileTools.bile != null && BileTools.bile.isEnabled()) {
                 Bukkit.getScheduler().runTask(BileTools.bile, BileUtils::schedulerQueueAdvanced);
@@ -2246,7 +2246,7 @@ public class BileUtils {
                 NativePaperSupport.cleanup(plugin);
             } catch (InvalidPluginException exception) {
                 teardownFailures.add(exception);
-                BileTools.warn("Native Paper cleanup failed for " + name, exception);
+                BileToolsLifecycle.warn("Native Paper cleanup failed for " + name, exception);
             }
             teardownStep(plugin, "Paper registry cleanup", () -> removePaperPluginTracking(plugin), teardownFailures);
 
@@ -2263,7 +2263,7 @@ public class BileUtils {
                 try {
                     closeable.close();
                 } catch (IOException ex) {
-                    BileTools.warn("Could not close the classloader for " + name + ".", ex);
+                    BileToolsLifecycle.warn("Could not close the classloader for " + name + ".", ex);
                     teardownFailures.add(ex);
                 }
             }
@@ -2304,7 +2304,7 @@ public class BileUtils {
             action.run();
         } catch (Throwable failure) {
             failures.add(failure);
-            BileTools.warn("Failed " + operation + " for " + plugin.getName(), failure);
+            BileToolsLifecycle.warn("Failed " + operation + " for " + plugin.getName(), failure);
         }
     }
 
@@ -2342,7 +2342,7 @@ public class BileUtils {
 
         List<String> removed = removeApiNodesFromRoot(root, plugin.getName(), ownerResolvable);
         if (!removed.isEmpty()) {
-            BileTools.debug(() -> "Scrubbed Brigadier nodes for " + plugin.getName()
+            BileToolsLifecycle.debug(() -> "Scrubbed Brigadier nodes for " + plugin.getName()
                     + ": " + String.join(", ", removed));
         }
     }
@@ -2553,7 +2553,7 @@ public class BileUtils {
             }
         } catch (Throwable t) {
             failures.add(t);
-            BileTools.warn("Command map walk for " + plugin.getName()
+            BileToolsLifecycle.warn("Command map walk for " + plugin.getName()
                     + " failed; falling back to declared command names.", t);
         }
 
@@ -2753,7 +2753,7 @@ public class BileUtils {
         boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
         if (!windows) {
             try {
-                BileTools.bile.reset(file);
+                BileTools.bile.lifecycle().reset(file);
             } catch (Throwable ignored) {
             }
             return;
@@ -2769,9 +2769,9 @@ public class BileUtils {
                 // still attempt rewrite
             }
             copy(temp, file);
-            BileTools.bile.reset(file);
+            BileTools.bile.lifecycle().reset(file);
         } catch (IOException e) {
-            BileTools.warn("Could not refresh the plugin jar handle for " + file.getName() + ".", e);
+            BileToolsLifecycle.warn("Could not refresh the plugin jar handle for " + file.getName() + ".", e);
         } finally {
             if (temp.exists() && !temp.delete()) {
                 temp.deleteOnExit();

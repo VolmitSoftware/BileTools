@@ -1,4 +1,3 @@
-import art.arcane.volmit.packaging.PackagingMode
 import art.arcane.volmit.packaging.PackedJar
 import art.arcane.volmit.packaging.VerifyNativeClassBoundary
 import org.gradle.api.tasks.compile.JavaCompile
@@ -126,7 +125,6 @@ repositories {
 }
 
 tasks.named('compileJava', JavaCompile) {
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.release.set(17)
 }
@@ -207,7 +205,6 @@ tasks.register('compileSpigotCompatibility', JavaCompile) {
     }) + configurations.spigotCompatibility
     destinationDirectory.set(layout.buildDirectory.dir('classes/java/spigotCompatibility'))
     options.annotationProcessorPath = configurations.annotationProcessor
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.release.set(17)
 }
@@ -219,7 +216,6 @@ tasks.register('compileCurrentPaperCompatibility', JavaCompile) {
     }) + configurations.currentPaperCompatibility
     destinationDirectory.set(layout.buildDirectory.dir('classes/java/currentPaperCompatibility'))
     options.annotationProcessorPath = configurations.annotationProcessor
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.release.set(25)
 }
@@ -231,7 +227,6 @@ tasks.register('compileCurrentSpigotCompatibility', JavaCompile) {
     }) + configurations.currentSpigotCompatibility
     destinationDirectory.set(layout.buildDirectory.dir('classes/java/currentSpigotCompatibility'))
     options.annotationProcessorPath = configurations.annotationProcessor
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.release.set(25)
 }
@@ -418,7 +413,6 @@ if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
 pluginPackaging {
     artifacts {
         create('bukkit') {
-            taskName = 'shadowJar'
             policyName = 'BileTools'
             intermediate = true
             prunePrefixes = ['art/arcane/volmlib/']
@@ -431,14 +425,12 @@ pluginPackaging {
             ]
         }
         create('distribution') {
-            stripDirectories = true
-            stripLocalVariables = true
-            releaseCompression = providers.gradleProperty('compactRelease').map { it.toBoolean() }
-                    .getOrElse(!PackagingMode.resolve(providers).development())
-            packed = true
-            packedJarAccessors = ['com/volmit/bile/BileTools#runtimeArchive']
-            taskName = 'universalJar'
             policyName = 'BileTools'
+            taskName = 'universalJar'
+            packed = true
+            packedCompactPayload = true
+            packedMaximumBootstrapClasses = 86
+            packedJarAccessors = ['com/volmit/bile/BileTools#runtimeArchive']
             shrinkRules = [file('packaging/shrink.pro')]
             shrinkLibraries.from(project(':velocity').configurations.compileClasspath)
             shrinkRelocations = [
@@ -479,7 +471,6 @@ tasks.register('compilePaper263Compatibility', JavaCompile) {
     })
     destinationDirectory.set(layout.buildDirectory.dir('classes/java/paper263Compatibility'))
     options.annotationProcessorPath = configurations.annotationProcessor
-    options.compilerArgs.add('-parameters')
     options.encoding = 'UTF-8'
     options.release.set(25)
 }
@@ -504,6 +495,8 @@ tasks.register('packedBukkitJar', PackedJar) {
     outputJar.set(layout.buildDirectory.file("platform/BileTools-${project.version}-bukkit-packed.jar"))
     maximumBytes.set(pluginPackaging.artifacts.getByName('bukkit').effectiveMaximumBytes)
     jarAccessors.set(['com/volmit/bile/BileTools#runtimeArchive'])
+    compactPayload.set(true)
+    maximumBootstrapClasses.set(83)
 }
 
 tasks.register('prepareRelease', Sync) {

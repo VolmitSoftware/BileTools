@@ -45,7 +45,7 @@ public class ManualLifecycleWatcherTest {
         applied.put(unrelated, "unchanged");
         Files.writeString(root, "version-two");
 
-        Set<Path> changed = BileTools.changedPluginSources(before, after);
+        Set<Path> changed = BileToolsLifecycle.changedPluginSources(before, after);
         changed.forEach(applied::remove);
         Files.writeString(root, "version-one");
 
@@ -66,7 +66,7 @@ public class ManualLifecycleWatcherTest {
         Map<Plugin, Path> after = new IdentityHashMap<>();
         after.put(untouched, Path.of("Unrelated.jar"));
 
-        assertEquals(Set.of(root, dependent), BileTools.changedPluginSources(before, after));
+        assertEquals(Set.of(root, dependent), BileToolsLifecycle.changedPluginSources(before, after));
     }
 
     private static Plugin plugin(String name) {

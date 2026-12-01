@@ -29,16 +29,16 @@ public final class BileToolsIntegrationService implements IntegrationServiceCont
             "metrics"
     );
 
-    private final BileTools plugin;
+    private final BileToolsLifecycle plugin;
     private volatile IntegrationProtocolVersion negotiatedProtocol = new IntegrationProtocolVersion(1, 1);
 
-    public BileToolsIntegrationService(BileTools plugin) {
+    public BileToolsIntegrationService(BileToolsLifecycle plugin) {
         this.plugin = plugin;
     }
 
     public void register() {
-        Bukkit.getServicesManager().register(IntegrationServiceContract.class, this, plugin, ServicePriority.Normal);
-        BileTools.debug(() -> "Integration provider registered.");
+        Bukkit.getServicesManager().register(IntegrationServiceContract.class, this, plugin.plugin(), ServicePriority.Normal);
+        BileToolsLifecycle.debug(() -> "Integration provider registered.");
     }
 
     public void unregister() {
@@ -112,7 +112,8 @@ public final class BileToolsIntegrationService implements IntegrationServiceCont
                 : metricKeys;
         long now = System.currentTimeMillis();
         Map<String, IntegrationMetricSample> out = new HashMap<>();
-        BileTools bile = BileTools.bile;
+        BileTools active = BileTools.bile;
+        BileToolsLifecycle bile = active == null ? null : active.lifecycle();
 
         for (String key : requested) {
             switch (key) {

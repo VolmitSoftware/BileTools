@@ -6,14 +6,15 @@ import art.arcane.volmlib.util.director.help.DirectorMiniMenu;
 import art.arcane.volmlib.util.localization.MessageArgs;
 import art.arcane.volmlib.util.plugin.ComponentMessenger;
 import com.volmit.bile.BileTools;
+import com.volmit.bile.BileToolsLifecycle;
 import com.volmit.bile.localization.BileMessages;
 import org.bukkit.command.CommandSender;
 
 @Director(name = "debug", description = "BileTools diagnostic tools", descriptionKey = "command.debug")
 public final class BileDebugCommands {
-    private final BileTools plugin;
+    private final BileToolsLifecycle plugin;
 
-    public BileDebugCommands(BileTools plugin) {
+    public BileDebugCommands(BileToolsLifecycle plugin) {
         this.plugin = plugin;
     }
 

@@ -9,6 +9,7 @@ import art.arcane.volmlib.util.localization.TextKey;
 import art.arcane.volmlib.util.localization.MessageArgs;
 import art.arcane.volmlib.util.plugin.ComponentMessenger;
 import com.volmit.bile.BileTools;
+import com.volmit.bile.BileToolsLifecycle;
 import com.volmit.bile.BileUtils;
 import com.volmit.bile.localization.BileLocalization;
 import com.volmit.bile.localization.BileMessages;
@@ -24,10 +25,10 @@ import java.util.Set;
 
 @Director(name = "biletools", aliases = {"bile", "bi", "b", "vomit", "vom"}, description = "BileTools command root", descriptionKey = "command.root")
 public class CommandBile {
-    private final BileTools plugin;
+    private final BileToolsLifecycle plugin;
     private BileDebugCommands debug;
 
-    public CommandBile(BileTools plugin) {
+    public CommandBile(BileToolsLifecycle plugin) {
         this.plugin = plugin;
         debug = new BileDebugCommands(plugin);
     }
@@ -290,9 +291,10 @@ public class CommandBile {
 
     private static String localized(TextKey key) {
         BileTools active = BileTools.bile;
-        if (active == null || active.getLocalization() == null) {
+        BileLocalization localization = active == null ? null : active.lifecycle().getLocalization();
+        if (localization == null) {
             return BileLocalization.english(key).plain();
         }
-        return active.getLocalization().text(key).plain();
+        return localization.text(key).plain();
     }
 }
