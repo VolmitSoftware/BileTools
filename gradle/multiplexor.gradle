@@ -4,8 +4,6 @@ afterEvaluate {
         schema: 1,
         id: 'biletools',
         name: 'BileTools',
-        sandbox: 'per-target',
-        parallelTargets: true,
         sourceDependencies: ['volmlib'],
         targets: [[
             id: 'bukkit',
