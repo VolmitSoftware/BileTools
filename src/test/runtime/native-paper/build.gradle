@@ -24,7 +24,7 @@ sourceSets {
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:26.3.build.25-alpha'
+    compileOnly 'io.papermc.paper:paper-api:26.4.build.58-alpha'
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -26,7 +26,7 @@ tasks.named('slimJar').get()
 
 String biletoolsVersion = providers.gradleProperty('biletoolsVersion').get()
 version = biletoolsVersion
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('1.20.1-26.3')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('1.20.1-26.4')
 def apiVersion = '1.20'
 def main = 'com.volmit.bile.BileTools'
 def volmLibCoordinate = providers.gradleProperty("volmLibCoordinate").orElse("com.github.VolmitSoftware:VolmLib:master-SNAPSHOT").get()
@@ -448,7 +448,7 @@ pluginPackaging {
 }
 
 configurations {
-    paper263Compatibility {
+    paper264Compatibility {
         canBeConsumed = false
         canBeResolved = true
         attributes {
@@ -460,22 +460,22 @@ configurations {
 }
 
 dependencies {
-    paper263Compatibility('io.papermc.paper:paper-api:26.3.build.25-alpha')
+    paper264Compatibility('io.papermc.paper:paper-api:26.4.build.58-alpha')
 }
 
-tasks.register('compilePaper263Compatibility', JavaCompile) {
+tasks.register('compilePaper264Compatibility', JavaCompile) {
     source = sourceSets.main.java
-    classpath = configurations.paper263Compatibility + files(sourceSets.main.compileClasspath.filter { File dependency ->
+    classpath = configurations.paper264Compatibility + files(sourceSets.main.compileClasspath.filter { File dependency ->
         !dependency.name.startsWith('paper-api-') && !dependency.name.startsWith('spigot-api-')
     })
-    destinationDirectory.set(layout.buildDirectory.dir('classes/java/paper263Compatibility'))
+    destinationDirectory.set(layout.buildDirectory.dir('classes/java/paper264Compatibility'))
     options.annotationProcessorPath = configurations.annotationProcessor
     options.encoding = 'UTF-8'
     options.release.set(25)
 }
 
 tasks.named('check').configure {
-    dependsOn(tasks.named('compilePaper263Compatibility'))
+    dependsOn(tasks.named('compilePaper264Compatibility'))
 }
 
 tasks.register('verifyBukkitNativeClassBoundary', VerifyNativeClassBoundary) {
@@ -502,7 +502,7 @@ tasks.register('prepareRelease', Sync) {
     description = 'Verifies and stages the CraftBukkit release jar.'
     dependsOn('test', 'bukkitRuntimeArtifactTest', 'compileSpigotCompatibility',
             'compileCurrentPaperCompatibility', 'compileCurrentSpigotCompatibility',
-            'compilePaper263Compatibility', 'verifyCompatibilityArtifact',
+            'compilePaper264Compatibility', 'verifyCompatibilityArtifact',
             'verifyLoggingPolicy', 'verifyBukkitNativeClassBoundary', 'packedBukkitJar')
     from(tasks.named('packedBukkitJar', PackedJar).flatMap { PackedJar archive -> archive.outputJar })
     into(layout.buildDirectory.dir('release'))

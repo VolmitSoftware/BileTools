@@ -3,7 +3,7 @@ version: '${fixtureVersion}'
 main: com.volmit.bile.fixture.NativeFixture
 bootstrapper: com.volmit.bile.fixture.NativeBootstrap
 loader: com.volmit.bile.fixture.NativeClasspath
-api-version: '26.3'
+api-version: '26.4'
 biletools:
   runtime-load: true
   runtime-bootstrap: true
