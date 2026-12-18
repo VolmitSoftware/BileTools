@@ -9,7 +9,7 @@ body:
       value: |
         Make sure you're on the [latest release](https://github.com/VolmitSoftware/BileTools/releases/latest) and that it hasn't [already been reported](https://github.com/VolmitSoftware/BileTools/issues?q=is%3Aissue).
 
-        BileTools supports Paper, Purpur, and Leaf from 1.20.1 through 26.4, with Folia and Canvas supported and Spigot on a best-effort basis. It also runs on Velocity 3.4 and newer. Minecraft 26.1 and newer needs Java 25.
+        BileTools supports Minecraft 1.20.1 through 26.4 on Paper, Purpur, Leaf, Folia, Canvas, and Spigot, and it also runs on Velocity 3.4 and newer. Minecraft 26.1 and newer needs Java 25.
   - type: textarea
     id: issue
     attributes:
