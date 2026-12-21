@@ -35,9 +35,9 @@ public class NativePaperContractTest {
 
     @Test
     public void onlyValidatedServerBuildCanUseNativeRuntimeLoading() throws Exception {
-        NativePaperSupport.validateVersion("26.4", 58, false);
-        assertThrows(InvalidPluginException.class, () -> NativePaperSupport.validateVersion("26.4", 59, false));
-        assertThrows(InvalidPluginException.class, () -> NativePaperSupport.validateVersion("26.3", 142, false));
-        assertThrows(InvalidPluginException.class, () -> NativePaperSupport.validateVersion("26.4", 58, true));
+        NativePaperSupport.validateVersion("26.4.1", 81, false);
+        assertThrows(InvalidPluginException.class, () -> NativePaperSupport.validateVersion("26.4.1", 82, false));
+        assertThrows(InvalidPluginException.class, () -> NativePaperSupport.validateVersion("26.4", 81, false));
+        assertThrows(InvalidPluginException.class, () -> NativePaperSupport.validateVersion("26.4.1", 81, true));
     }
 }

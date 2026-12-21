@@ -26,7 +26,7 @@ tasks.named('slimJar').get()
 
 String biletoolsVersion = providers.gradleProperty('biletoolsVersion').get()
 version = biletoolsVersion
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('1.20.1-26.4')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('1.20.1-26.4.1')
 def apiVersion = '1.20'
 def main = 'com.volmit.bile.BileTools'
 def volmLibCoordinate = providers.gradleProperty("volmLibCoordinate").orElse("com.github.VolmitSoftware:VolmLib:master-SNAPSHOT").get()
@@ -460,7 +460,7 @@ configurations {
 }
 
 dependencies {
-    paper264Compatibility('io.papermc.paper:paper-api:26.4.build.58-alpha')
+    paper264Compatibility('io.papermc.paper:paper-api:26.4.1.build.81-alpha')
 }
 
 tasks.register('compilePaper264Compatibility', JavaCompile) {

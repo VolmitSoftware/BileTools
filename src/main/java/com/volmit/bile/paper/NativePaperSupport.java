@@ -156,8 +156,8 @@ public final class NativePaperSupport {
     }
 
     static void validateVersion(String version, int build, boolean regionized) throws InvalidPluginException {
-        if (regionized || !"26.4".equals(version) || build != 58) {
-            throw new InvalidPluginException("Experimental native Paper loading is limited to Paper 26.4 build 58; this server requires a restart");
+        if (regionized || !"26.4.1".equals(version) || build != 81) {
+            throw new InvalidPluginException("Experimental native Paper loading is limited to Paper 26.4.1 build 81; this server requires a restart");
         }
     }
 
