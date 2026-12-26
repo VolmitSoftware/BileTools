@@ -1,1 +1,3 @@
 rootProject.name = 'ReloadFixture'
+
+apply from: new File(settingsDir, '../../../../gradle/volmlib.settings.gradle').canonicalFile

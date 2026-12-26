@@ -7,46 +7,6 @@ pluginManagement {
 
 rootProject.name = 'BileTools'
 
-def useLocalVolmLib = providers.gradleProperty("useLocalVolmLib").orElse("true").get().toBoolean()
-def hasVolmLibSettings = { File directory ->
-    return directory != null && (new File(directory, "settings.gradle.kts").exists() || new File(directory, "settings.gradle").exists())
-}
-
-def resolveLocalVolmLibDirectory = {
-    def configuredPath = providers.gradleProperty("localVolmLibDirectory")
-            .orElse(providers.environmentVariable("VOLMLIB_DIR"))
-            .orNull
-    if (configuredPath != null && !configuredPath.trim().isEmpty()) {
-        File configuredDirectory = file(configuredPath)
-        if (hasVolmLibSettings(configuredDirectory)) {
-            return configuredDirectory
-        }
-    }
-
-    File currentDirectory = settingsDir
-    while (currentDirectory != null) {
-        File candidate = new File(currentDirectory, "VolmLib")
-        if (hasVolmLibSettings(candidate)) {
-            return candidate
-        }
-
-        currentDirectory = currentDirectory.parentFile
-    }
-
-    return null
-}
-
-def localVolmLibDirectory = resolveLocalVolmLibDirectory()
-
-if (useLocalVolmLib && localVolmLibDirectory != null) {
-    includeBuild(localVolmLibDirectory) {
-        dependencySubstitution {
-            substitute(module("com.github.VolmitSoftware:VolmLib")).using(project(":shared"))
-            substitute(module("com.github.VolmitSoftware.VolmLib:shared")).using(project(":shared"))
-            substitute(module('com.github.VolmitSoftware.VolmLib:packaging')).using(project(':packaging'))
-            substitute(module("com.github.VolmitSoftware.VolmLib:volmlib-shared")).using(project(":shared"))
-        }
-    }
-}
+apply from: new File(settingsDir, 'gradle/volmlib.settings.gradle')
 
 include 'velocity'

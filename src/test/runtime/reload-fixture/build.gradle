@@ -10,11 +10,13 @@ String fixtureDependencies = providers.gradleProperty('fixtureDependencies').get
 repositories {
     mavenCentral()
     maven { url = uri('https://repo.papermc.io/repository/maven-public/') }
+    maven { url = uri('https://jitpack.io') }
 }
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT'
-    compileOnly files('../../../../build/classes/java/main', '../../../../../VolmLib/shared/build/classes/java/main')
+    compileOnly files('../../../../build/classes/java/main')
+    compileOnly("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
 }
 
 java {

@@ -10,8 +10,6 @@ afterEvaluate {
             tasks: ['build'],
             arguments: [],
             java: 25,
-            memoryMiB: 6144,
-            workers: 2,
             dependsOn: [],
             artifacts: [[
                 path: relativePath(packedArchive),

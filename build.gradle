@@ -9,7 +9,7 @@ buildscript {
         maven { url = uri('https://jitpack.io') }
     }
     dependencies {
-        classpath('com.github.VolmitSoftware.VolmLib:packaging:master-SNAPSHOT')
+        classpath("com.github.VolmitSoftware.VolmLib:packaging:${gradle.ext.volmLibVersion}")
     }
 }
 
@@ -29,7 +29,6 @@ version = biletoolsVersion
 ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('1.20.1-26.4.1')
 def apiVersion = '1.20'
 def main = 'com.volmit.bile.BileTools'
-def volmLibCoordinate = providers.gradleProperty("volmLibCoordinate").orElse("com.github.VolmitSoftware:VolmLib:master-SNAPSHOT").get()
 String languageSourceRepository = providers.gradleProperty('languageSourceRepository').orElse('VolmitSoftware/BileTools').get()
 String languageSourceBranch = providers.gradleProperty('languageSourceBranch').orElse(providers.provider {
     try {
@@ -118,7 +117,6 @@ java {
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
     maven { url = 'https://jitpack.io' }
@@ -173,10 +171,7 @@ dependencies {
     spigotCompatibility libs.spigot
     currentPaperCompatibility libs.paperCurrent
     currentSpigotCompatibility libs.spigotCurrent
-    implementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    implementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     implementation('de.crazydev22.slimjar.helper:spigot:2.1.9')
     slimApi('com.google.code.gson:gson:2.10.1')
     slimApi('com.moandjiezana.toml:toml4j:0.7.2')
@@ -195,7 +190,6 @@ dependencies {
 
 configurations.configureEach {
     resolutionStrategy.cacheChangingModulesFor(0, "seconds")
-    resolutionStrategy.cacheDynamicVersionsFor(0, "seconds")
 }
 
 tasks.register('compileSpigotCompatibility', JavaCompile) {
